@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TIPS - Trainset Induction Planning System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <div id="login-page" class="page active">
+        <div class="login-card">
+            <div class="login-logo">🚇</div>
+            <h2>TIPS</h2>
+            <p class="login-subtitle">Trainset Induction Planning System</p>
+            <p class="login-brand">Kochi Metro Rail Limited</p>
+            <p class="login-brand">please scroll down after login</p>
+            <form id="login-form">
+                <div class="input-group">
+                    <label for="employee-id">Employee ID</label>
+                    <input type="text" id="employee-id" value="KMRL001" required>
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" value="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Sign In</button>
+            </form>
+            <p class="login-footer">For technical support, contact IT Department.</p>
+        </div>
+    </div>
+
+    <main id="dashboard-page" class="page">
+        <header class="dashboard-header">
+            <div class="header-left">
+                <h1>Trainset Induction Planning Dashboard</h1>
+                <p id="current-datetime">Loading date and time...</p>
+            </div>
+            <div class="header-right">
+                <div class="date-selector">
+                    <label for="planning-date">Planning Date:</label>
+                    <input type="date" id="planning-date">
+                </div>
+                <button id="run-optimization-btn" class="btn btn-primary">Run Optimization Algorithm</button>
+                <button id="finalize-plan-btn" class="btn btn-secondary" style="display: none;">Finalize & Export Plan</button>
+            </div>
+        </header>
+
+        <section class="metrics-summary">
+            <div class="metric-tile"><h3>Fleet Size</h3><p>25</p></div>
+            <div class="metric-tile"><h3>Active Requirement</h3><p>18</p></div>
+            <div class="metric-tile" id="metric-ready"><h3>Total Ready</h3><p>0</p></div>
+            <div class="metric-tile" id="metric-pending"><h3>Pending</h3><p>0</p></div>
+            <div class="metric-tile" id="metric-maintenance"><h3>Maintenance</h3><p>0</p></div>
+        </section>
+
+        <div class="dashboard-content">
+            <div class="main-panel">
+                <section class="system-health">
+                    <div class="status-chip status-healthy">✅ Fitness Certificates</div>
+                    <div class="status-chip status-warning">⚠️ Job-Card Status</div>
+                    <div class="status-chip status-healthy">✅ Branding Priorities</div>
+                    <div class="status-chip status-healthy">✅ Mileage Balancing</div>
+                    <div class="status-chip status-issue">❌ Cleaning Slots</div>
+                    <div class="status-chip status-healthy">✅ Stabling Geometry</div>
+                </section>
+                
+                <section class="trainset-overview">
+                    <div class="overview-header">
+                        <h2>Trainset Status Overview</h2>
+                        <div class="filters">
+                            <button class="filter-btn active" data-filter="All">All</button>
+                            <button class="filter-btn" data-filter="Ready">Ready</button>
+                            <button class="filter-btn" data-filter="Pending">Pending</button>
+                            <button class="filter-btn" data-filter="Maintenance">Maintenance</button>
+                            <button id="export-csv-btn" class="btn-export">Export CSV</button>
+                        </div>
+                    </div>
+                    <div id="trainset-grid" class="trainset-grid">
+                        </div>
+                </section>
+            </div>
+
+            <aside class="side-panel">
+                <section class="depot-layout-section">
+                    <h2>Depot Layout</h2>
+                    <div class="depot-toggles">
+                        <button id="toggle-current" class="toggle-btn active">Current</button>
+                        <button id="toggle-optimized" class="toggle-btn">Optimized</button>
+                    </div>
+                    <div id="depot-grid" class="depot-grid">
+                        </div>
+                     <div class="depot-legend">
+                        <div><span class="legend-color ready"></span> Ready</div>
+                        <div><span class="legend-color pending"></span> Pending</div>
+                        <div><span class="legend-color maintenance"></span> Maintenance</div>
+                        <div><span class="legend-color empty"></span> Empty</div>
+                    </div>
+                </section>
+                <section class="audit-log-section">
+                    <h2>Audit Log</h2>
+                    <div id="audit-log" class="audit-log">
+                        </div>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <div id="modal-overlay" class="modal-overlay"></div>
+    
+    <div id="trainset-detail-modal" class="modal">
+        <div class="modal-header">
+            <h2 id="modal-title">Rake 120 - Detail & Override</h2>
+            <button id="close-detail-modal" class="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-section checklist">
+                <h3>System Checklist</h3>
+                <ul>
+                    <li id="check-fitness"><span>Fitness Certificate</span></li>
+                    <li id="check-mileage"><span>Mileage Status</span></li>
+                    <li id="check-branding"><span>Branding Work</span></li>
+                    <li id="check-cleaning"><span>Cleaning Status</span></li>
+                    <li id="check-jobcards"><span>Job Cards</span></li>
+                    <li id="check-stabling"><span>Stabling Position</span></li>
+                </ul>
+            </div>
+            <div class="modal-section decision">
+                <h3>Algorithm Decision</h3>
+                <div class="decision-score" id="decision-score">93</div>
+                <p id="decision-text">Based on current parameters: Fitness (valid), Mileage/Branding (not critical), this trainset is recommended for Revenue Service. All systems ready for service.</p>
+            </div>
+            <div class="modal-section override">
+                <h3>Manual Override</h3>
+                <label for="override-status">Override Status</label>
+                <select id="override-status">
+                    <option value="Ready">Revenue Service</option>
+                    <option value="Pending">Standby</option>
+                    <option value="Maintenance">Maintenance</option>
+                </select>
+                <label for="override-reason">Reason for Override</label>
+                <input type="text" id="override-reason" placeholder="Provide a detailed reason for this override decision..." required>
+                <button id="apply-override-btn" class="btn btn-primary">Apply Override & Recalculate</button>
+            </div>
+            <div class="modal-section technical-details">
+                <h3>Technical Details</h3>
+                <div class="details-grid">
+                    <div><span>Mileage</span><p id="detail-mileage">27,513 km</p></div>
+                    <div><span>Branding Due</span><p id="detail-branding">25 hrs</p></div>
+                    <div><span>Stabling Slot</span><p id="detail-stabling">E-5</p></div>
+                    <div><span>Turn-Out Bay</span><p id="detail-bay">Bay 24</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="optimization-results-modal" class="modal small-modal">
+        <div class="modal-header">
+            <h2>Optimization Results</h2>
+            <button id="close-optimization-modal" class="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="optimization-summary">
+                 <div class="opt-tile ready">
+                    <span class="opt-value" id="opt-ready">10</span>
+                    Ready for Service
+                </div>
+                <div class="opt-tile pending">
+                    <span class="opt-value" id="opt-pending">1</span>
+                    Standby
+                </div>
+                <div class="opt-tile maintenance">
+                    <span class="opt-value" id="opt-maintenance">14</span>
+                    Maintenance
+                </div>
+                 <div class="opt-tile total">
+                    <span class="opt-value">25</span>
+                    Optimized
+                </div>
+            </div>
+            <div class="modal-section recommendations">
+                <h3>System Recommendations</h3>
+                <ul id="recommendations-list">
+                    </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
