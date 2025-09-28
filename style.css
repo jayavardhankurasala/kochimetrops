@@ -57,7 +57,8 @@ body {
 
 
 /* ===== LOGIN PAGE ===== */
-#login-page {
+/* This rule makes the login page a flex container ONLY when it's active */
+#login-page.active {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -354,4 +355,3 @@ main#dashboard-page {
     .modal-body { grid-template-columns: 1fr; }
     .modal { width: 95%; max-height: 90vh; overflow-y: auto; }
 }
-
